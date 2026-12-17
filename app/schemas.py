@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class StudentInput(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True)
+    model_config = ConfigDict(str_strip_whitespace=True, allow_inf_nan=False)
 
     age: int = Field(gt=0, le=100)
     gender: Literal["Female", "Male"]
@@ -45,5 +45,21 @@ class PredictionResponse(BaseModel):
 
 
 class HealthResponse(BaseModel):
-    status: Literal["ok"] = "ok"
+    status: Literal["ok", "degraded"] = "ok"
     model_loaded: bool = True
+
+
+class LivenessResponse(BaseModel):
+    status: Literal["alive"] = "alive"
+
+
+class ReadinessResponse(BaseModel):
+    status: Literal["ready", "not_ready"]
+    model_loaded: bool
+
+
+class DetailedHealthResponse(BaseModel):
+    status: Literal["ok", "degraded"]
+    model_loaded: bool
+    environment: str
+    version: str
