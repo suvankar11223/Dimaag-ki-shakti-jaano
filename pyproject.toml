@@ -4,6 +4,16 @@ version = "1.0.0"
 description = "Student well-being score estimation API and web UI powered by FastAPI and scikit-learn."
 readme = "README.md"
 requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.34,<1",
+    "pydantic>=2.8,<3",
+    "joblib>=1.4,<2",
+    "numpy>=1.23.5,<3",
+    "pandas>=2.2,<4",
+    "scipy>=1.10,<2",
+    "scikit-learn==1.6.1",
+]
 
 [tool.vercel]
 entrypoint = "main:app"
