@@ -50,9 +50,13 @@ Then open **http://127.0.0.1:8000** and explore the interactive docs at **/docs*
 
 ---
 
-## 🔌 API
+## 🔌 API & Health
 
-`POST /api/predict` → returns `{ "predicted_mental_health_score": <number> }`
+- `POST /api/predict` → returns `{ "predicted_mental_health_score": <number> }`
+- `GET /health/live` → liveness probe (`200 {"status": "alive"}`)
+- `GET /health/ready` → readiness probe (`200` when model loaded, `503` otherwise)
+- `GET /health` → detailed service status including environment and version
+- `GET /api/health` → frontend status check (`200` when ready, `503` when degraded)
 
 <details>
 <summary><b>View input fields</b></summary>
@@ -75,20 +79,50 @@ Unsupported categories are **rejected**, never silently passed to the model.
 
 ---
 
+## 🧪 Testing, Docker & Operations
+
+```powershell
+# Development checks
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\ruff.exe check .
+.\.venv\Scripts\mypy.exe app tests scripts
+.\.venv\Scripts\pytest.exe -v
+
+# Production container
+docker compose up --build -d
+.\.venv\Scripts\python.exe scripts/smoke_test.py --base-url http://127.0.0.1:8000
+```
+
+- [Architecture & CI/CD Design](docs/ARCHITECTURE.md)
+- [Deployment & Environment Guide](docs/DEPLOYMENT.md)
+- [Operations & Disaster Recovery Runbook](docs/RUNBOOK.md)
+
+---
+
 ## 🗂 Structure
 
 <details>
 <summary><b>View project layout</b></summary>
 
 ```text
+.github/workflows/           # CI, security scanning, staging/prod CD, release, maintenance
 app/
-├── main.py                  # FastAPI setup, health check, static site
+├── config.py                # Validated runtime settings
+├── logging_config.py        # Structured JSON logger
+├── main.py                  # FastAPI setup, security middleware, health probes, static site
 ├── routers/prediction.py    # Prediction routes
 ├── schemas.py               # Validation & response models
-├── services/predictor.py    # Model loading & inference
+├── services/predictor.py    # Thread-safe model loading & inference
 └── static/                  # HTML, CSS, JavaScript
+docs/                        # Architecture, deployment, and DR runbooks
+scripts/smoke_test.py        # Production-safe HTTP smoke tests
+tests/                       # Unit and integration tests
+Dockerfile                   # Multi-stage non-root container image
+docker-compose.yml           # Local production-equivalent container runtime
+vercel.json                  # Vercel FastAPI deployment configuration
 main.py                      # Entry point for `uvicorn main:app`
-requirements.txt             # Dependencies
+requirements.txt             # Runtime dependencies
+requirements-dev.txt         # Dev, lint, typecheck, and audit dependencies
 ```
 
 </details>

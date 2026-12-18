@@ -2,5 +2,15 @@
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+.vercel/
+dist/
+build/
 Student Social Media And Mental Health Impact*.csv
 Mental_Health.ipynb

@@ -1,0 +1,5 @@
+# Default repository owners for code review and deployment governance
+* @suvankar11223
+/.github/ @suvankar11223
+/Dockerfile @suvankar11223
+/Mental_Health_Model.pkl @suvankar11223
