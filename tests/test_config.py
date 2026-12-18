@@ -33,3 +33,15 @@ def test_get_settings_reads_environment(monkeypatch: pytest.MonkeyPatch) -> None
     assert cfg.log_level == "DEBUG"
     assert cfg.expose_docs is False
     get_settings.cache_clear()
+
+
+def test_get_settings_falls_back_to_vercel_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    get_settings.cache_clear()
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    assert get_settings().environment == "staging"
+
+    get_settings.cache_clear()
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    assert get_settings().environment == "production"
+    get_settings.cache_clear()

@@ -62,9 +62,14 @@ def get_settings() -> Settings:
     """Load and validate application settings from environment variables."""
     import os
 
+    raw_env = os.getenv("ENVIRONMENT")
+    if not raw_env:
+        vercel_env = os.getenv("VERCEL_ENV", "").strip().lower()
+        raw_env = "staging" if vercel_env == "preview" else (vercel_env or "development")
+
     return Settings(
         app_version=os.getenv("APP_VERSION", "1.0.0"),
-        environment=os.getenv("ENVIRONMENT", "development").strip().lower(),  # type: ignore[arg-type]
+        environment=raw_env.strip().lower(),  # type: ignore[arg-type]
         log_level=os.getenv("LOG_LEVEL", "INFO").strip().upper(),  # type: ignore[arg-type]
         host=os.getenv("HOST", "127.0.0.1").strip() or "127.0.0.1",
         port=int(os.getenv("PORT", "8000")),
